@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F0F0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gratitude">
+<meta name="description" content="Your personal gratitude journal, affirmations & vision board">
+<title>Gratitude - Self Care Journal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230F0F0F' width='100' height='100' rx='20'/><text y='68' x='50' text-anchor='middle' font-size='55'>🙏</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F0F0F;
+  --bg2: #161616;
+  --bg3: #1C1C1C;
+  --card: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.06);
+  --gold: #F8B500;
+  --gold-dim: rgba(248,181,0,0.6);
+  --coral: #FF6B6B;
+  --teal: #4ECDC4;
+  --purple: #AA96DA;
+  --text: #FFFFFF;
+  --text2: rgba(255,255,255,0.75);
+  --text3: rgba(255,255,255,0.45);
+  --text4: rgba(255,255,255,0.25);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-h: 68px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+input, textarea, select, button { font-family: var(--font-body); outline: none; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+img { max-width: 100%; display: block; }
+
+/* ── Animations ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+@keyframes slideRight { from { opacity:0; transform:translateX(-30px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+@keyframes breatheIn { from { transform:scale(0.6); opacity:0.4; } to { transform:scale(1); opacity:1; } }
+@keyframes breatheOut { from { transform:scale(1); opacity:1; } to { transform:scale(0.6); opacity:0.4; } }
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+@keyframes confetti {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(-80px) rotate(360deg); opacity: 0; }
+}
+@keyframes streakPop {
+  0% { transform: scale(0); } 50% { transform: scale(1.3); } 100% { transform: scale(1); }
+}
+
+/* ── App Shell ── */
+#app {
+  height: 100vh; height: 100dvh;
+  width: 100%; max-width: 480px;
+  margin: 0 auto;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg);
+}
+
+/* ── Splash ── */
+.splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.5s, visibility 0.5s;
+}
+.splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-icon { font-size: 64px; animation: pulse 2s ease infinite; margin-bottom: 20px; }
+.splash-title { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--gold); }
+.splash-sub { font-size: 14px; color: var(--text3); margin-top: 8px; }
+.splash-bar { width: 120px; height: 3px; background: var(--bg3); border-radius: 3px; margin-top: 28px; overflow: hidden; }
+.splash-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--coral)); border-radius: 3px; transition: width 1.2s ease; }
+
+/* ── Content Area ── */
+.content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.tab-page { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+.tab-page.active { display: flex; }
+.scroll-area {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0 20px; padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 24px);
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── Header ── */
+.page-header {
+  padding: 20px 20px 12px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-shrink: 0;
+}
+.page-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--gold); letter-spacing: -0.5px; }
+.page-subtitle { font-size: 13px; color: var(--text3); margin-top: 4px; }
+
+/* ── Top Bar (sub-views) ── */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--card-border);
+  flex-shrink: 0; background: var(--bg);
+}
+.top-bar-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.btn-back { background: none; border: none; color: var(--text3); padding: 4px; display: flex; align-items: center; }
+.btn-save {
+  background: none; border: none; color: var(--gold);
+  font-size: 15px; font-weight: 600;
+  padding: 6px 12px; border-radius: 8px;
+  transition: opacity 0.2s;
+}
+.btn-save:disabled { opacity: 0.3; }
+
+/* ── Sub View ── */
+.sub-view {
+  position: absolute; inset: 0; z-index: 50;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  animation: slideUp 0.3s ease;
+}
+.sub-view .scroll-area { padding-bottom: 32px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s;
+}
+.card:active { transform: scale(0.98); }
+.card-glow {
+  position: absolute; width: 140px; height: 140px;
+  border-radius: 50%; filter: blur(50px); pointer-events: none;
+}
+
+/* ── Streak Badge ── */
+.streak-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,107,107,0.1);
+  border-radius: 20px; padding: 8px 14px;
+}
+.streak-num { font-size: 18px; font-weight: 700; color: var(--coral); }
+.streak-label { font-size: 11px; color: rgba(255,107,107,0.7); }
+
+/* ── Section ── */
+.section { margin-bottom: 24px; }
+.section-title {
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 600;
+  color: var(--text2); margin-bottom: 14px;
+}
+
+/* ── Daily Card ── */
+.daily-card {
+  background: linear-gradient(135deg, rgba(248,181,0,0.08), rgba(255,107,107,0.05));
+  border: 1px solid rgba(248,181,0,0.12);
+  border-radius: 22px; padding: 24px;
+  margin-bottom: 20px; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.daily-card .card-glow { top: -50px; right: -40px; background: radial-gradient(circle, rgba(248,181,0,0.15), transparent); }
+.daily-label {
+  font-size: 11px; font-weight: 600; color: var(--gold-dim);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 12px;
+}
+.daily-prompt {
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 400; font-style: italic;
+  color: var(--text2); line-height: 1.55;
+  margin-bottom: 16px;
+}
+.daily-action { font-size: 13px; color: var(--gold); font-weight: 600; }
+
+/* ── Week Row ── */
+.week-row { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 20px; }
+.week-day { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.week-day-label { font-size: 11px; color: var(--text4); margin-bottom: 6px; }
+.week-dot {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.week-dot.active {
+  background: linear-gradient(135deg, var(--gold), var(--coral)) !important;
+  box-shadow: 0 0 14px rgba(248,181,0,0.3);
+}
+.week-dot.today { border: 1.5px dashed var(--gold-dim); }
+
+/* ── Stats ── */
+.stats-row { display: flex; gap: 10px; margin-bottom: 20px; }
+.stat-card {
+  flex: 1; background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 16px 12px;
+  text-align: center;
+}
+.stat-num { font-size: 22px; font-weight: 700; color: var(--gold); font-family: var(--font-display); }
+.stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── Mood ── */
+.mood-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.mood-btn {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 12px; border-radius: 14px;
+  background: var(--card); border: 2px solid transparent;
+  transition: all 0.2s; min-width: 54px;
+}
+.mood-btn.selected { border-color: var(--gold); background: rgba(248,181,0,0.08); }
+.mood-emoji { font-size: 26px; }
+.mood-label { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+/* ── Textarea ── */
+.input-area {
+  width: 100%; min-height: 180px;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 18px;
+  color: var(--text); font-size: 15px; line-height: 1.7;
+  resize: vertical; transition: border-color 0.2s;
+}
+.input-area:focus { border-color: rgba(248,181,0,0.3); }
+.input-area::placeholder { color: var(--text4); }
+
+/* ── Photo Upload ── */
+.photo-section { margin: 16px 0; }
+.photo-upload-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1.5px dashed var(--card-border);
+  border-radius: 14px; padding: 14px 18px;
+  color: var(--text3); font-size: 13px; font-weight: 500;
+  width: 100%; transition: all 0.2s;
+}
+.photo-upload-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+.photo-preview {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;
+}
+.photo-thumb {
+  width: 72px; height: 72px; border-radius: 12px;
+  object-fit: cover; border: 2px solid var(--card-border);
+  position: relative;
+}
+.photo-thumb-wrap {
+  position: relative; display: inline-block;
+}
+.photo-remove {
+  position: absolute; top: -6px; right: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--coral); border: none;
+  color: #fff; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Entry Cards ── */
+.entry-card {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 18px; margin-bottom: 10px;
+  animation: fadeUp 0.4s ease both;
+}
+.entry-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.entry-date { font-size: 12px; color: var(--text3); font-weight: 500; }
+.entry-prompt { font-size: 12px; color: var(--gold-dim); font-style: italic; margin-bottom: 8px; line-height: 1.4; }
+.entry-text { font-size: 14px; color: var(--text2); line-height: 1.7; }
+.entry-photos { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.entry-photo { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; cursor: pointer; }
+.btn-icon {
+  background: none; border: none; color: var(--text4);
+  padding: 4px; display: flex; transition: color 0.2s;
+}
+.btn-icon:hover { color: var(--coral); }
+
+/* ── Prompt Card ── */
+.prompt-card {
+  background: rgba(248,181,0,0.06);
+  border: 1px solid rgba(248,181,0,0.1);
+  border-radius: 16px; padding: 20px;
+  margin: 16px 0;
+}
+.prompt-label {
+  font-size: 11px; font-weight: 600; color: var(--gold);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.prompt-text { font-family: var(--font-display); font-size: 17px; font-style: italic; color: var(--text2); line-height: 1.5; }
+.btn-shuffle {
+  background: none; border: 1px solid rgba(248,181,0,0.2);
+  border-radius: 20px; padding: 6px 14px; margin-top: 12px;
+  color: var(--gold); font-size: 12px; font-weight: 600;
+}
+
+/* ── Affirmation Featured ── */
+.affirm-featured {
+  background: linear-gradient(135deg, rgba(255,107,107,0.08), rgba(170,150,218,0.08));
+  border: 1px solid rgba(255,107,107,0.1);
+  border-radius: 24px; padding: 36px 24px;
+  margin-bottom: 24px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.affirm-featured .card-glow {
+  bottom: -60px; left: 50%; transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255,107,107,0.12), transparent);
+}
+.affirm-text {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 400; font-style: italic;
+  color: var(--text); line-height: 1.5;
+  margin: 20px 0 24px; position: relative; z-index: 1;
+}
+.affirm-nav { display: flex; justify-content: center; gap: 32px; position: relative; z-index: 1; }
+.affirm-nav-btn {
+  background: none; border: none;
+  color: var(--text3); font-size: 22px; padding: 8px;
+}
+.affirm-nav-btn.liked { color: var(--coral); }
+.affirm-counter { font-size: 11px; color: var(--text4); margin-top: 12px; }
+
+/* ── Affirmation Categories ── */
+.affirm-cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.affirm-cat-card {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 18px 14px; text-align: center;
+  transition: all 0.2s; cursor: pointer;
+}
+.affirm-cat-card:active { transform: scale(0.96); }
+.affirm-cat-emoji { font-size: 28px; margin-bottom: 6px; }
+.affirm-cat-name { font-size: 12px; font-weight: 600; color: var(--text2); }
+.affirm-cat-count { font-size: 11px; color: var(--text4); margin-top: 2px; }
+
+/* ── Affirmation List ── */
+.affirm-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 8px;
+  font-size: 14px; color: var(--text2); line-height: 1.5;
+}
+
+/* ── Vision Board ── */
+.progress-card {
+  display: flex; align-items: center; gap: 20px;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 20px; padding: 20px; margin-bottom: 24px;
+}
+.progress-ring { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.progress-text {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: var(--gold);
+  font-family: var(--font-display);
+}
+.cat-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-select-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 8px; border-radius: 16px;
+  background: var(--card); border: 2px solid var(--card-border);
+  transition: all 0.2s;
+}
+.cat-select-btn.selected { background: rgba(248,181,0,0.08); border-color: var(--gold); }
+.cat-select-emoji { font-size: 24px; }
+.cat-select-label { font-size: 11px; color: var(--text2); margin-top: 4px; text-align: center; }
+
+.goal-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.goal-check {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--text4); background: none;
+  flex-shrink: 0; transition: all 0.3s;
+}
+.goal-check.done { border: none; background: linear-gradient(135deg, var(--gold), var(--coral)); }
+.goal-text { flex: 1; font-size: 14px; color: var(--text); line-height: 1.5; }
+.goal-text.done { color: var(--text3); text-decoration: line-through; }
+
+/* ── Zen ── */
+.zen-card {
+  background: linear-gradient(135deg, rgba(78,205,196,0.08), rgba(168,216,234,0.06));
+  border: 1px solid rgba(78,205,196,0.1);
+  border-radius: 24px; padding: 36px 24px;
+  margin-bottom: 24px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.zen-card .card-glow {
+  top: -50px; right: -30px;
+  background: radial-gradient(circle, rgba(78,205,196,0.12), transparent);
+}
+.zen-quote {
+  font-family: var(--font-display);
+  font-size: 20px; font-style: italic;
+  color: var(--text2); line-height: 1.6;
+  margin-bottom: 16px; position: relative; z-index: 1;
+}
+.zen-author { font-size: 13px; color: var(--text3); margin-bottom: 20px; position: relative; z-index: 1; }
+.zen-next-btn {
+  background: none; border: 1px solid rgba(78,205,196,0.3);
+  border-radius: 20px; padding: 8px 20px;
+  color: var(--teal); font-size: 13px; font-weight: 600;
+  position: relative; z-index: 1;
+}
+.breath-container { display: flex; flex-direction: column; align-items: center; padding: 32px; cursor: pointer; }
+.breath-circle {
+  width: 160px; height: 160px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgba(255,255,255,0.08);
+  transition: all 4s ease;
+  background: radial-gradient(circle, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+}
+.breath-circle.inhale {
+  transform: scale(1); background: radial-gradient(circle, rgba(248,181,0,0.25), rgba(248,181,0,0.05));
+  border-color: rgba(248,181,0,0.2);
+}
+.breath-circle.hold {
+  background: radial-gradient(circle, rgba(170,150,218,0.25), rgba(170,150,218,0.05));
+  border-color: rgba(170,150,218,0.2);
+}
+.breath-circle.exhale {
+  transform: scale(0.65); background: radial-gradient(circle, rgba(78,205,196,0.25), rgba(78,205,196,0.05));
+  border-color: rgba(78,205,196,0.2);
+}
+.breath-text { font-size: 14px; font-weight: 500; color: var(--text2); }
+.breath-hint { font-size: 12px; color: var(--text4); margin-top: 16px; }
+
+.tip-card {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.tip-emoji { font-size: 28px; flex-shrink: 0; }
+.tip-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.tip-desc { font-size: 12px; color: var(--text3); margin-top: 3px; line-height: 1.5; }
+
+/* ── Empty State ── */
+.empty-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 20px; text-align: center;
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; animation: float 3s ease infinite; }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--text2); }
+.empty-sub { font-size: 13px; color: var(--text4); margin-top: 6px; }
+
+/* ── FAB ── */
+.fab {
+  position: absolute;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  right: 20px;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--coral));
+  border: none; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 24px rgba(248,181,0,0.35);
+  z-index: 40; transition: transform 0.15s;
+}
+.fab:active { transform: scale(0.92); }
+.fab svg { width: 22px; height: 22px; }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  display: flex; justify-content: space-around;
+  padding: 8px 0 calc(8px + var(--safe-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--card-border);
+  flex-shrink: 0; position: relative; z-index: 30;
+}
+.nav-btn {
+  background: none; border: none;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 18px; color: var(--text4);
+  transition: color 0.2s;
+}
+.nav-btn.active { color: var(--gold); }
+.nav-btn svg { width: 24px; height: 24px; margin-bottom: 3px; transition: transform 0.2s; }
+.nav-btn.active svg { transform: scale(1.12); }
+.nav-label { font-size: 10px; font-weight: 500; letter-spacing: 0.5px; }
+
+/* ── Reminder Toast ── */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 80px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg3); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 12px 20px;
+  font-size: 13px; color: var(--text2);
+  z-index: 100; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none; max-width: 300px; text-align: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.show { opacity: 1; }
+
+/* ── Settings ── */
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0; border-bottom: 1px solid var(--card-border);
+}
+.settings-label { font-size: 14px; color: var(--text2); }
+.settings-desc { font-size: 12px; color: var(--text4); margin-top: 2px; }
+.toggle {
+  width: 48px; height: 28px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--card-border);
+  position: relative; cursor: pointer; transition: all 0.3s;
+}
+.toggle.on { background: var(--gold); border-color: var(--gold); }
+.toggle-knob {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; position: absolute;
+  top: 2px; left: 2px; transition: left 0.3s;
+}
+.toggle.on .toggle-knob { left: 22px; }
+
+/* Time picker */
+.time-picker {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 10px; padding: 8px 12px;
+}
+.time-picker input {
+  background: none; border: none; color: var(--text);
+  font-size: 14px; width: 100px;
+}
+
+/* ── Photo Lightbox ── */
+.lightbox {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.92);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.lightbox.show { display: flex; }
+.lightbox img { max-width: 100%; max-height: 80vh; border-radius: 12px; }
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px;
+  background: rgba(255,255,255,0.1); border: none;
+  color: #fff; width: 40px; height: 40px; border-radius: 50%;
+  font-size: 20px; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Search ── */
+.search-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 10px 16px; margin-bottom: 16px;
+}
+.search-bar input {
+  flex: 1; background: none; border: none;
+  color: var(--text); font-size: 14px;
+}
+.search-bar input::placeholder { color: var(--text4); }
+.search-bar svg { color: var(--text4); width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ── Reminder Banner ── */
+.reminder-banner {
+  background: linear-gradient(135deg, rgba(248,181,0,0.1), rgba(78,205,196,0.06));
+  border: 1px solid rgba(248,181,0,0.12);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; cursor: pointer;
+}
+.reminder-banner-text { font-size: 13px; color: var(--text2); flex: 1; }
+.reminder-banner-btn { font-size: 12px; color: var(--gold); font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div class="splash" id="splash">
+  <div class="splash-icon">🙏</div>
+  <div class="splash-title">Gratitude</div>
+  <div class="splash-sub">Self-Care Journal</div>
+  <div class="splash-bar"><div class="splash-bar-fill" id="splashBar"></div></div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <!-- Content -->
+  <div class="content" id="content"></div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="journal">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4" stroke-linecap="round"/></svg>
+      <span class="nav-label">Journal</span>
+    </button>
+    <button class="nav-btn" data-tab="affirm">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span class="nav-label">Affirm</span>
+    </button>
+    <button class="nav-btn" data-tab="vision">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" stroke-linecap="round"/></svg>
+      <span class="nav-label">Vision</span>
+    </button>
+    <button class="nav-btn" data-tab="zen">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+      <span class="nav-label">Zen</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span class="nav-label">Settings</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════════════
+
+const DB = {
+  get(key) { try { return JSON.parse(localStorage.getItem('gratitude_' + key)); } catch { return null; } },
+  set(key, val) { try { localStorage.setItem('gratitude_' + key, JSON.stringify(val)); } catch {} },
+};
+
+let state = {
+  tab: 'journal',
+  entries: DB.get('entries') || [],
+  customAffirm: DB.get('customAffirm') || [],
+  likedAffirm: DB.get('likedAffirm') || [],
+  visionGoals: DB.get('visionGoals') || [],
+  streak: DB.get('streak') || { current: 0, longest: 0, dates: [] },
+  settings: DB.get('settings') || { reminderOn: false, reminderTime: '09:00', darkMode: true, sheetsUrl: '' },
+  affirmIdx: Math.floor(Math.random() * 20),
+  zenIdx: Math.floor((new Date().getTime() / 86400000) % 12),
+  subView: null,
+  searchQuery: '',
+  breathActive: false,
+};
+
+function save(key) {
+  if (key === 'entries') DB.set('entries', state.entries);
+  else if (key === 'customAffirm') DB.set('customAffirm', state.customAffirm);
+  else if (key === 'likedAffirm') DB.set('likedAffirm', state.likedAffirm);
+  else if (key === 'visionGoals') DB.set('visionGoals', state.visionGoals);
+  else if (key === 'streak') DB.set('streak', state.streak);
+  else if (key === 'settings') DB.set('settings', state.settings);
+}
+
+// ═══════════════════════════════════════════════════
+// CONTENT DATA
+// ═══════════════════════════════════════════════════
+
+const PROMPTS = [
+  "What made you smile today?",
+  "Name 3 things you're grateful for right now.",
+  "Who made a positive impact on your life recently?",
+  "What's a simple pleasure you enjoyed today?",
+  "What challenge helped you grow recently?",
+  "What's something beautiful you noticed today?",
+  "What skill or ability are you thankful for?",
+  "Describe a moment of kindness you experienced.",
+  "What about your home do you appreciate?",
+  "What memory always makes you feel warm?",
+  "What opportunity are you grateful for?",
+  "Who taught you something valuable recently?",
+  "What part of your routine brings you joy?",
+  "What have you accomplished that you're proud of?",
+  "What food or meal are you thankful for today?",
+  "What in nature amazed you recently?",
+  "What technology are you grateful to have?",
+  "Who is a friend you're thankful for?",
+  "What book, song, or movie enriched your life?",
+  "What about yourself do you truly appreciate?",
+  "What made today unique or special?",
+  "What's a lesson you learned this week?",
+  "Who do you admire and why?",
+  "What place makes you feel at peace?",
+  "What's a quality in others you're grateful for?",
+  "What comfort do you often take for granted?",
+  "What recent conversation meant a lot to you?",
+  "What freedoms are you grateful for?",
+  "What was the best part of your day so far?",
+  "What tradition or ritual do you cherish?",
+];
+
+const MOODS = [
+  { emoji: '😊', label: 'Happy', color: '#FFD93D' },
+  { emoji: '😌', label: 'Peaceful', color: '#6BCB77' },
+  { emoji: '🥰', label: 'Grateful', color: '#FF6B6B' },
+  { emoji: '😐', label: 'Neutral', color: '#B4B4B4' },
+  { emoji: '😔', label: 'Sad', color: '#4D96FF' },
+  { emoji: '😤', label: 'Frustrated', color: '#FF8C32' },
+];
+
+const AFFIRM_CATEGORIES = [
+  { id: 'self_love', name: 'Self Love', emoji: '💗', items: [
+    "I am worthy of love and respect.",
+    "I accept myself completely as I am.",
+    "I deserve all the good things life offers.",
+    "My imperfections make me unique and beautiful.",
+    "I am kind and compassionate to myself.",
+    "I forgive myself and let go of past mistakes.",
+    "I honor my needs and take care of myself.",
+    "I am valuable just as I am today.",
+  ]},
+  { id: 'confidence', name: 'Confidence', emoji: '💪', items: [
+    "I believe in my skills and abilities.",
+    "I am confident in who I am becoming.",
+    "My voice matters and deserves to be heard.",
+    "I trust myself to make the right decisions.",
+    "I am bold, brave, and unafraid to shine.",
+    "I step outside my comfort zone with courage.",
+    "I radiate confidence and inner strength.",
+    "I am capable of achieving great things.",
+  ]},
+  { id: 'abundance', name: 'Abundance', emoji: '✨', items: [
+    "I attract positivity and abundance into my life.",
+    "I am a magnet for success and prosperity.",
+    "Money flows to me easily and effortlessly.",
+    "I welcome abundance in all its forms.",
+    "I am open to receiving life's blessings.",
+    "Opportunities are always finding their way to me.",
+    "I live in a world of infinite possibility.",
+    "My potential to succeed is limitless.",
+  ]},
+  { id: 'health', name: 'Health', emoji: '🌿', items: [
+    "My body is healthy, strong, and full of energy.",
+    "I nourish my body with healthy choices.",
+    "I listen to my body and give it what it needs.",
+    "Every cell in my body vibrates with health.",
+    "I am grateful for my body and all it does.",
+    "Rest and recovery are important parts of my life.",
+    "I choose foods that fuel and energize me.",
+    "My mind and body are in perfect harmony.",
+  ]},
+  { id: 'gratitude', name: 'Gratitude', emoji: '🙏', items: [
+    "I am grateful for this beautiful moment.",
+    "Every day I discover new things to appreciate.",
+    "I choose to see the good in every situation.",
+    "Gratitude fills my heart and guides my actions.",
+    "I am thankful for the love that surrounds me.",
+    "My life is full of blessings and abundance.",
+    "I appreciate the small joys in everyday life.",
+    "Gratitude transforms my outlook on life.",
+  ]},
+  { id: 'peace', name: 'Inner Peace', emoji: '🧘', items: [
+    "I release all stress and embrace calm.",
+    "Peace flows through every part of my being.",
+    "I choose serenity over worry and fear.",
+    "I trust the journey, even when I can't see the path.",
+    "I let go of what I cannot control.",
+    "My mind is quiet, my heart is at peace.",
+    "I am centered, grounded, and balanced.",
+    "I breathe in peace and exhale tension.",
+  ]},
+];
+
+const VISION_CATS = [
+  { id: 'career', label: 'Career & Growth', emoji: '🚀', color: '#FF6B6B' },
+  { id: 'health', label: 'Health & Wellness', emoji: '💪', color: '#4ECDC4' },
+  { id: 'relationships', label: 'Relationships', emoji: '💛', color: '#FFE66D' },
+  { id: 'finance', label: 'Financial Goals', emoji: '💰', color: '#95E1D3' },
+  { id: 'travel', label: 'Travel & Adventure', emoji: '✈️', color: '#AA96DA' },
+  { id: 'personal', label: 'Personal Growth', emoji: '🌱', color: '#F8B500' },
+  { id: 'creativity', label: 'Creativity', emoji: '🎨', color: '#FC5185' },
+  { id: 'spiritual', label: 'Spiritual', emoji: '🧘', color: '#A8D8EA' },
+];
+
+const ZEN_QUOTES = [
+  { text: "Gratitude turns what we have into enough.", author: "Melody Beattie" },
+  { text: "The root of joy is gratefulness.", author: "David Steindl-Rast" },
+  { text: "Enjoy the little things, for one day you may look back and realize they were the big things.", author: "Robert Brault" },
+  { text: "When you are grateful, fear disappears and abundance appears.", author: "Tony Robbins" },
+  { text: "The more grateful I am, the more beauty I see.", author: "Mary Davis" },
+  { text: "Be thankful for what you have; you'll end up having more.", author: "Oprah Winfrey" },
+  { text: "Happiness is not readymade. It comes from your own actions.", author: "Dalai Lama" },
+  { text: "Gratitude is a powerful catalyst for happiness.", author: "Amy Collette" },
+  { text: "The soul that gives thanks can find comfort in everything.", author: "Hannah Whitall Smith" },
+  { text: "Gratitude makes sense of our past, brings peace for today, and creates a vision for tomorrow.", author: "Melody Beattie" },
+  { text: "Start each day with a positive thought and a grateful heart.", author: "Roy T. Bennett" },
+  { text: "Gratitude is not only the greatest of virtues, but the parent of all others.", author: "Cicero" },
+  { text: "When I started counting my blessings, my whole life turned around.", author: "Willie Nelson" },
+  { text: "Gratitude is the fairest blossom which springs from the soul.", author: "Henry Ward Beecher" },
+  { text: "Let gratitude be the pillow upon which you kneel to say your nightly prayer.", author: "Maya Angelou" },
+];
+
+// ═══════════════════════════════════════════════════
+// UTILITY
+// ═══════════════════════════════════════════════════
+
+const todayKey = () => new Date().toISOString().split('T')[0];
+const dayOfYear = () => Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+const todayPrompt = () => PROMPTS[dayOfYear() % PROMPTS.length];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+function updateStreak() {
+  const today = todayKey();
+  const dates = [...new Set([...(state.streak.dates || []), today])].sort();
+  let current = 1;
+  const d = new Date();
+  for (let i = 1; i < 365; i++) {
+    d.setDate(d.getDate() - 1);
+    if (dates.includes(d.toISOString().split('T')[0])) current++;
+    else break;
+  }
+  state.streak = {
+    current,
+    longest: Math.max(current, state.streak.longest || 0),
+    dates: dates.slice(-365),
+  };
+  save('streak');
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER ENGINE
+// ═══════════════════════════════════════════════════
+
+function render() {
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+
+  // Update nav
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === state.tab);
+  });
+
+  switch (state.tab) {
+    case 'journal': renderJournal(content); break;
+    case 'affirm': renderAffirm(content); break;
+    case 'vision': renderVision(content); break;
+    case 'zen': renderZen(content); break;
+    case 'settings': renderSettings(content); break;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// JOURNAL TAB
+// ═══════════════════════════════════════════════════
+
+function renderJournal(container) {
+  if (state.subView === 'newEntry') return renderNewEntry(container);
+  if (state.subView === 'viewEntry') return renderViewEntry(container);
+
+  const today = todayKey();
+  const todayEntry = state.entries.find(e => e.date === today);
+  const prompt = todayPrompt();
+
+  // Check if reminder should show
+  const hasReminder = state.settings.reminderOn;
+
+  let html = `
+    <div class="tab-page active" style="position:relative">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Gratitude</div>
+          <div class="page-subtitle">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+        </div>
+        <div class="streak-badge" onclick="showStreakDetails()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#FF6B6B"><path d="M12 23c-4.97 0-9-3.58-9-8 0-3.19 2.13-6.12 3.5-7.5.27-.27.72-.08.72.3v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V2.72c0-.38.42-.6.72-.36C14.63 5.17 21 9.58 21 15c0 4.42-4.03 8-9 8z"/></svg>
+          <span class="streak-num">${state.streak.current}</span>
+          <span class="streak-label">day${state.streak.current !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      ${isSheetsConnected() ? '<div style="padding:0 20px 4px;display:flex;align-items:center;gap:6px"><div style="width:6px;height:6px;border-radius:50%;background:var(--teal)"></div><span style="font-size:10px;color:var(--teal)">☁ Sheets connected</span><span id="syncStatus" style="font-size:10px;color:var(--teal);opacity:0;transition:opacity 0.3s;margin-left:auto"></span></div>' : ''}
+      <div class="scroll-area">`;
+
+  // Daily prompt card
+  html += `
+    <div class="daily-card" onclick="openNewEntry()" style="animation: fadeUp 0.5s ease both">
+      <div class="card-glow"></div>
+      <div class="daily-label">✨ Today's Reflection</div>
+      <div class="daily-prompt">${prompt}</div>
+      <div class="daily-action">Tap to write${todayEntry ? ' another' : ''} entry →</div>
+    </div>`;
+
+  // Week streak
+  html += `<div class="section" style="animation: fadeUp 0.5s ease 0.1s both">
+    <div class="section-title">This Week</div>
+    <div class="week-row">`;
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const dk = d.toISOString().split('T')[0];
+    const active = state.streak.dates?.includes(dk);
+    const isToday = dk === today;
+    const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2);
+    html += `<div class="week-day">
+      <span class="week-day-label">${dayLabel}</span>
+      <div class="week-dot ${active ? 'active' : ''} ${isToday && !active ? 'today' : ''}"
+        style="background: ${!active && !isToday ? 'rgba(255,255,255,0.04)' : active ? '' : 'transparent'}">
+        ${active ? '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+      </div>
+    </div>`;
+  }
+  html += `</div></div>`;
+
+  // Stats
+  html += `<div class="stats-row" style="animation: fadeUp 0.5s ease 0.15s both">
+    <div class="stat-card"><div class="stat-num">${state.entries.length}</div><div class="stat-label">Entries</div></div>
+    <div class="stat-card"><div class="stat-num">${state.streak.current}</div><div class="stat-label">Current</div></div>
+    <div class="stat-card"><div class="stat-num">${state.streak.longest || 0}</div><div class="stat-label">Best Streak</div></div>
+  </div>`;
+
+  // Search bar
+  if (state.entries.length > 3) {
+    html += `<div class="search-bar">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+      <input type="text" placeholder="Search entries..." value="${state.searchQuery}" oninput="searchEntries(this.value)">
+    </div>`;
+  }
+
+  // Entries
+  let filtered = state.entries;
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    filtered = filtered.filter(e => e.text.toLowerCase().includes(q) || (e.prompt && e.prompt.toLowerCase().includes(q)));
+  }
+
+  if (filtered.length > 0) {
+    html += `<div class="section"><div class="section-title">Recent Entries</div>`;
+    filtered.slice(0, 30).forEach((e, i) => {
+      html += `<div class="entry-card" style="animation-delay:${i * 0.04}s" onclick="viewEntry('${e.id}')">
+        <div class="entry-top">
+          <span class="entry-date">${formatDate(e.date)}${e.time ? ' · ' + e.time : ''}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${e.mood ? '<span style="font-size:18px">' + e.mood.emoji + '</span>' : ''}
+            <button class="btn-icon" onclick="event.stopPropagation();deleteEntry('${e.id}')">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        ${e.prompt ? '<div class="entry-prompt">"' + e.prompt + '"</div>' : ''}
+        <div class="entry-text">${e.text.length > 150 ? e.text.slice(0, 150) + '...' : e.text}</div>
+        ${e.photos && e.photos.length ? '<div class="entry-photos">' + e.photos.map(p => '<img class="entry-photo" src="' + p + '" onclick="event.stopPropagation();openLightbox(\'' + p + '\')">').join('') + '</div>' : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  } else if (state.entries.length === 0) {
+    html += `<div class="empty-state">
+      <div class="empty-icon">📖</div>
+      <div class="empty-title">Start your gratitude journey</div>
+      <div class="empty-sub">Tap the prompt above to write your first entry</div>
+    </div>`;
+  }
+
+  html += `</div>
+    <button class="fab" onclick="openNewEntry()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </button>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderNewEntry(container) {
+  const prompt = state._currentPrompt || todayPrompt();
+  const mood = state._currentMood;
+  const photos = state._currentPhotos || [];
+
+  let html = `<div class="sub-view">
+    <div class="top-bar">
+      <button class="btn-back" onclick="closeSubView()">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="top-bar-title">New Entry</span>
+      <button class="btn-save" id="btnSaveEntry" onclick="saveEntry()">Save</button>
+    </div>
+    <div class="scroll-area" style="padding-bottom:32px">
+      <div class="prompt-card" style="animation: scaleIn 0.4s ease both">
+        <div class="prompt-label">✨ Today's Prompt</div>
+        <div class="prompt-text">${prompt}</div>
+        <button class="btn-shuffle" onclick="shufflePrompt()">🔀 Different prompt</button>
+      </div>
+
+      <div style="margin:20px 0 10px;font-size:13px;color:var(--text3);font-weight:500">How are you feeling?</div>
+      <div class="mood-row">
+        ${MOODS.map(m => `<button class="mood-btn ${mood && mood.label === m.label ? 'selected' : ''}" onclick="selectMood('${m.label}')" style="${mood && mood.label === m.label ? 'border-color:' + m.color + ';background:' + m.color + '15' : ''}">
+          <span class="mood-emoji">${m.emoji}</span>
+          <span class="mood-label">${m.label}</span>
+        </button>`).join('')}
+      </div>
+
+      <textarea id="entryText" class="input-area" placeholder="Write what you're grateful for..." style="min-height:200px">${state._currentText || ''}</textarea>
+
+      <div class="photo-section">
+        <button class="photo-upload-btn" onclick="document.getElementById('photoInput').click()">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          📷 Add photos
+        </button>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)">
+        ${photos.length ? '<div class="photo-preview">' + photos.map((p, i) => `<div class="photo-thumb-wrap">
+          <img class="photo-thumb" src="${p}" onclick="openLightbox('${p}')">
+          <button class="photo-remove" onclick="removePhoto(${i})">✕</button>
+        </div>`).join('') + '</div>' : ''}
+      </div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+  setTimeout(() => document.getElementById('entryText')?.focus(), 300);
+}
+
+function renderViewEntry(container) {
+  const e = state.entries.find(en => en.id === state._viewEntryId);
+  if (!e) { closeSubView(); return; }
+
+  let html = `<div class="sub-view">
+    <div class="top-bar">
+      <button class="btn-back" onclick="closeSubView()">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="top-bar-title">${formatDate(e.date)}</span>
+      <button class="btn-icon" onclick="deleteEntry('${e.id}');closeSubView()">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="scroll-area" style="padding:20px;padding-bottom:32px">
+      ${e.mood ? '<div style="font-size:42px;margin-bottom:16px">' + e.mood.emoji + '</div>' : ''}
+      ${e.prompt ? '<div style="font-size:14px;color:var(--gold-dim);font-style:italic;margin-bottom:16px;line-height:1.5">"' + e.prompt + '"</div>' : ''}
+      <div style="font-size:16px;color:var(--text2);line-height:1.8;white-space:pre-wrap">${e.text}</div>
+      ${e.photos && e.photos.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">' + e.photos.map(p => '<img src="' + p + '" style="width:100px;height:100px;object-fit:cover;border-radius:12px;cursor:pointer" onclick="openLightbox(\'' + p + '\')">').join('') + '</div>' : ''}
+      <div style="margin-top:24px;font-size:12px;color:var(--text4)">${e.time || ''} · ${e.date}</div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// AFFIRMATION TAB
+// ═══════════════════════════════════════════════════
+
+function renderAffirm(container) {
+  if (state.subView === 'newAffirm') return renderNewAffirm(container);
+  if (state.subView === 'affirmCategory') return renderAffirmCategory(container);
+
+  const allAffirms = [...state.customAffirm.map(a => a.text || a), ...AFFIRM_CATEGORIES.flatMap(c => c.items)];
+  const idx = state.affirmIdx % allAffirms.length;
+  const isLiked = state.likedAffirm.includes(allAffirms[idx]);
+
+  let html = `<div class="tab-page active" style="position:relative">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Affirmations</div>
+        <div class="page-subtitle">Believe in yourself</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="affirm-featured" style="animation: scaleIn 0.4s ease both">
+        <div class="card-glow"></div>
+        <div style="font-size:36px;position:relative;z-index:1">💗</div>
+        <div class="affirm-text">${allAffirms[idx]}</div>
+        <div class="affirm-nav">
+          <button class="affirm-nav-btn" onclick="prevAffirm()">←</button>
+          <button class="affirm-nav-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeAffirm('${allAffirms[idx].replace(/'/g, "\\'")}')">
+            ${isLiked ? '♥' : '♡'}
+          </button>
+          <button class="affirm-nav-btn" onclick="nextAffirm()">→</button>
+        </div>
+        <div class="affirm-counter">${idx + 1} of ${allAffirms.length}</div>
+      </div>`;
+
+  // Custom affirmations section
+  if (state.customAffirm.length > 0) {
+    html += `<div class="section"><div class="section-title">Your Affirmations</div>`;
+    state.customAffirm.forEach((a, i) => {
+      const text = typeof a === 'string' ? a : a.text;
+      html += `<div class="affirm-item" style="animation: fadeUp 0.4s ease ${i * 0.05}s both">
+        <span style="flex:1">${text}</span>
+        <button class="btn-icon" onclick="deleteCustomAffirm(${i})">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Liked affirmations
+  if (state.likedAffirm.length > 0) {
+    html += `<div class="section"><div class="section-title">♥ Favorites (${state.likedAffirm.length})</div>`;
+    state.likedAffirm.slice(0, 5).forEach((a, i) => {
+      html += `<div class="affirm-item" style="animation: fadeUp 0.4s ease ${i * 0.05}s both;background:rgba(255,107,107,0.06);border-color:rgba(255,107,107,0.1)">
+        <span style="flex:1">${a}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Categories
+  html += `<div class="section"><div class="section-title">Browse Categories</div>
+    <div class="affirm-cat-grid">
+      ${AFFIRM_CATEGORIES.map(c => `<div class="affirm-cat-card" onclick="openAffirmCategory('${c.id}')" style="animation: fadeUp 0.4s ease both">
+        <div class="affirm-cat-emoji">${c.emoji}</div>
+        <div class="affirm-cat-name">${c.name}</div>
+        <div class="affirm-cat-count">${c.items.length} affirmations</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+
+  html += `</div>
+    <button class="fab" onclick="openNewAffirm()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </button>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function renderNewAffirm(container) {
+  let html = `<div class="sub-view">
+    <div class="top-bar">
+      <button class="btn-back" onclick="closeSubView()">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="top-bar-title">New Affirmation</span>
+      <button class="btn-save" id="btnSaveAffirm" onclick="saveCustomAffirm()">Save</button>
+    </div>
+    <div class="scroll-area" style="padding:20px;padding-bottom:32px">
+      <textarea id="affirmText" class="input-area" placeholder="I am..." style="min-height:160px"></textarea>
+      <p style="font-size:12px;color:var(--text4);margin-top:14px;line-height:1.6">
+        Write an affirmation that resonates with you. Start with "I am", "I have", or "I choose" for powerful impact.
+      </p>
+      <div style="margin-top:20px">
+        <div style="font-size:13px;color:var(--text3);font-weight:500;margin-bottom:10px">Quick starters:</div>
+        ${['I am worthy of...', 'I choose to...', 'I attract...', 'I believe in...', 'I deserve...'].map(s =>
+          `<button style="background:var(--card);border:1px solid var(--card-border);border-radius:20px;padding:8px 16px;color:var(--text2);font-size:13px;margin:0 6px 8px 0" onclick="document.getElementById('affirmText').value='${s}';document.getElementById('affirmText').focus()">${s}</button>`
+        ).join('')}
+      </div>
+    </div>
+  </div>`;
+  container.innerHTML = html;
+  setTimeout(() => document.getElementById('affirmText')?.focus(), 300);
+}
+
+function renderAffirmCategory(container) {
+  const cat = AFFIRM_CATEGORIES.find(c => c.id === state._affirmCatId);
+  if (!cat) { closeSubView(); return; }
+
+  let html = `<div class="sub-view">
+    <div class="top-bar">
+      <button class="btn-back" onclick="closeSubView()">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="top-bar-title">${cat.emoji} ${cat.name}</span>
+      <span></span>
+    </div>
+    <div class="scroll-area" style="padding:20px;padding-bottom:32px">
+      ${cat.items.map((a, i) => {
+        const isLiked = state.likedAffirm.includes(a);
+        return `<div class="affirm-item" style="animation: fadeUp 0.4s ease ${i * 0.04}s both">
+          <span style="flex:1;font-size:15px;line-height:1.6">${a}</span>
+          <button class="btn-icon" onclick="toggleLikeAffirm('${a.replace(/'/g, "\\'")}')" style="color:${isLiked ? 'var(--coral)' : 'var(--text4)'};font-size:18px">
+            ${isLiked ? '♥' : '♡'}
+          </button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// VISION BOARD TAB
+// ═══════════════════════════════════════════════════
+
+function renderVision(container) {
+  if (state.subView === 'newGoal') return renderNewGoal(container);
+
+  const goals = state.visionGoals;
+  const doneCount = goals.filter(g => g.done).length;
+  const progress = goals.length ? Math.round((doneCount / goals.length) * 100) : 0;
+
+  let html = `<div class="tab-page active" style="position:relative">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Vision Board</div>
+        <div class="page-subtitle">Dream big, act bold</div>
+      </div>
+    </div>
+    <div class="scroll-area">`;
+
+  if (goals.length > 0) {
+    const circumference = 2 * Math.PI * 34;
+    const dashArray = (progress / 100) * circumference;
+    html += `<div class="progress-card" style="animation: scaleIn 0.4s ease both">
+      <div class="progress-ring">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+          <circle cx="40" cy="40" r="34" fill="none" stroke="url(#pg)" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="${dashArray} ${circumference - dashArray}"
+            transform="rotate(-90 40 40)" style="transition:stroke-dasharray 0.6s ease"/>
+          <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--gold)"/>
+            <stop offset="100%" stop-color="var(--coral)"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="progress-text">${progress}%</div>
+      </div>
+      <div>
+        <div style="font-size:15px;font-weight:600">${doneCount} of ${goals.length} achieved</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">Keep manifesting your dreams</div>
+      </div>
+    </div>`;
+  }
+
+  // Group by category
+  const grouped = VISION_CATS.map(c => ({
+    ...c,
+    goals: goals.filter(g => g.catId === c.id),
+  })).filter(c => c.goals.length > 0);
+
+  grouped.forEach(cat => {
+    html += `<div class="section" style="animation: fadeUp 0.4s ease both">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:20px">${cat.emoji}</span>
+        <span class="section-title" style="margin:0">${cat.label}</span>
+      </div>`;
+    cat.goals.forEach(g => {
+      html += `<div class="goal-card">
+        <button class="goal-check ${g.done ? 'done' : ''}" onclick="toggleGoal('${g.id}')" style="${g.done ? '' : ''}">
+          ${g.done ? '<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+        </button>
+        <span class="goal-text ${g.done ? 'done' : ''}">${g.text}</span>
+        <button class="btn-icon" onclick="deleteGoal('${g.id}')">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  if (goals.length === 0) {
+    html += `<div class="empty-state">
+      <div class="empty-icon">🏞️</div>
+      <div class="empty-title">Create your vision board</div>
+      <div class="empty-sub">Add dreams and goals to manifest your future</div>
+    </div>`;
+  }
+
+  html += `</div>
+    <button class="fab" onclick="openNewGoal()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </button>
+  </div>`;
+  container.innerHTML = html;
+}
+
+function renderNewGoal(container) {
+  const selectedCat = state._selectedCat;
+  let html = `<div class="sub-view">
+    <div class="top-bar">
+      <button class="btn-back" onclick="closeSubView()">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="top-bar-title">Add Dream</span>
+      <button class="btn-save" onclick="saveGoal()">Save</button>
+    </div>
+    <div class="scroll-area" style="padding:20px;padding-bottom:32px">
+      <div style="font-size:13px;color:var(--text3);margin-bottom:12px;font-weight:500">Choose a category</div>
+      <div class="cat-select-grid">
+        ${VISION_CATS.map(c => `<button class="cat-select-btn ${selectedCat === c.id ? 'selected' : ''}" onclick="selectVisionCat('${c.id}')"
+          style="${selectedCat === c.id ? 'border-color:' + c.color + ';background:' + c.color + '18' : ''}">
+          <span class="cat-select-emoji">${c.emoji}</span>
+          <span class="cat-select-label">${c.label}</span>
+        </button>`).join('')}
+      </div>
+      <textarea id="goalText" class="input-area" placeholder="Describe your dream or goal..." style="min-height:120px;margin-top:20px"></textarea>
+    </div>
+  </div>`;
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// ZEN TAB
+// ═══════════════════════════════════════════════════
+
+function renderZen(container) {
+  const q = ZEN_QUOTES[state.zenIdx % ZEN_QUOTES.length];
+  const breathClass = state.breathActive ? (state._breathPhase || 'inhale') : '';
+  const breathText = state.breathActive ? state._breathText || 'Breathe in...' : 'Tap to begin';
+
+  let html = `<div class="tab-page active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Daily Zen</div>
+        <div class="page-subtitle">Find your peace</div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <div class="zen-card" style="animation: scaleIn 0.4s ease both">
+        <div class="card-glow"></div>
+        <div style="font-size:36px;margin-bottom:20px;position:relative;z-index:1">🌿</div>
+        <div class="zen-quote">"${q.text}"</div>
+        <div class="zen-author">— ${q.author}</div>
+        <button class="zen-next-btn" onclick="nextZenQuote()">Next quote →</button>
+      </div>
+
+      <div class="section" style="animation: fadeUp 0.5s ease 0.1s both">
+        <div class="section-title">Breathing Exercise</div>
+        <div class="breath-container" onclick="toggleBreathing()">
+          <div class="breath-circle ${breathClass}">
+            <span class="breath-text">${breathText}</span>
+          </div>
+          <div class="breath-hint">${state.breathActive ? 'Tap to stop' : '4-4-4-4 box breathing'}</div>
+        </div>
+      </div>
+
+      <div class="section" style="animation: fadeUp 0.5s ease 0.2s both">
+        <div class="section-title">Mindful Tips</div>
+        ${[
+          { emoji: '🌅', title: 'Morning Gratitude', desc: 'Start each day by naming 3 things you appreciate' },
+          { emoji: '📝', title: 'Write it Down', desc: 'Journaling makes gratitude concrete and lasting' },
+          { emoji: '🤝', title: 'Express Thanks', desc: 'Tell someone why you appreciate them today' },
+          { emoji: '🧘', title: 'Mindful Moments', desc: 'Pause and notice the good in ordinary moments' },
+          { emoji: '🌙', title: 'Evening Reflection', desc: 'End your day recalling one positive highlight' },
+          { emoji: '🌸', title: 'Gratitude Walk', desc: 'Take a walk and appreciate the sights around you' },
+          { emoji: '💌', title: 'Gratitude Letter', desc: 'Write a heartfelt letter to someone who matters' },
+          { emoji: '🎵', title: 'Mindful Listening', desc: 'Listen to a song fully, with total presence' },
+        ].map((tip, i) => `<div class="tip-card" style="animation: fadeUp 0.4s ease ${i * 0.05}s both">
+          <span class="tip-emoji">${tip.emoji}</span>
+          <div><div class="tip-title">${tip.title}</div><div class="tip-desc">${tip.desc}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS TAB
+// ═══════════════════════════════════════════════════
+
+function renderSettings(container) {
+  const s = state.settings;
+  const connected = isSheetsConnected();
+  const syncTime = lastSyncTime ? new Date(lastSyncTime).toLocaleString() : 'Never';
+
+  let html = `<div class="tab-page active">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Customize your experience</div>
+      </div>
+      <span id="syncStatus" style="font-size:12px;color:var(--teal);opacity:0;transition:opacity 0.3s"></span>
+    </div>
+    <div class="scroll-area">
+
+      <!-- Google Sheets Sync -->
+      <div class="section">
+        <div class="section-title">☁ Google Sheets Sync</div>
+        <div style="background:${connected ? 'rgba(78,205,196,0.08)' : 'rgba(255,255,255,0.04)'};border:1px solid ${connected ? 'rgba(78,205,196,0.15)' : 'var(--card-border)'};border-radius:16px;padding:18px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div style="width:10px;height:10px;border-radius:50%;background:${connected ? 'var(--teal)' : 'var(--text4)'}"></div>
+            <span style="font-size:14px;font-weight:600;color:${connected ? 'var(--teal)' : 'var(--text3)'}">${connected ? 'Connected' : 'Not connected'}</span>
+            ${connected ? '<span style="font-size:11px;color:var(--text4);margin-left:auto">Last sync: ' + syncTime + '</span>' : ''}
+          </div>
+
+          <div style="font-size:12px;color:var(--text3);margin-bottom:10px">
+            Paste your Google Apps Script Web App URL:
+          </div>
+          <div style="display:flex;gap:8px">
+            <input type="url" id="sheetsUrlInput"
+              value="${s.sheetsUrl || ''}"
+              placeholder="https://script.google.com/macros/s/..."
+              style="flex:1;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:13px"
+              onchange="saveSheetsUrl(this.value)">
+          </div>
+
+          ${connected ? `
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="testSheetsConnection()" style="flex:1;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:10px;color:var(--text2);font-size:13px;font-weight:500">🔗 Test</button>
+            <button onclick="pushToSheets()" style="flex:1;background:rgba(248,181,0,0.1);border:1px solid rgba(248,181,0,0.2);border-radius:10px;padding:10px;color:var(--gold);font-size:13px;font-weight:500">⬆ Push</button>
+            <button onclick="pullFromSheets()" style="flex:1;background:rgba(78,205,196,0.1);border:1px solid rgba(78,205,196,0.2);border-radius:10px;padding:10px;color:var(--teal);font-size:13px;font-weight:500">⬇ Pull</button>
+          </div>
+          ` : `
+          <button onclick="saveSheetsUrl(document.getElementById('sheetsUrlInput').value);testSheetsConnection()"
+            style="width:100%;margin-top:10px;background:linear-gradient(135deg,var(--gold),var(--coral));border:none;border-radius:10px;padding:12px;color:#fff;font-size:14px;font-weight:600">
+            Connect & Test
+          </button>
+          `}
+        </div>
+
+        <!-- Setup Instructions -->
+        <details style="background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:14px 18px;margin-bottom:12px">
+          <summary style="font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px">
+            <span>📋</span> Setup Instructions <span style="margin-left:auto;color:var(--text4);font-size:11px">tap to expand</span>
+          </summary>
+          <div style="margin-top:14px;font-size:12px;color:var(--text3);line-height:1.8">
+            <strong style="color:var(--gold)">One-time setup (3 min):</strong><br>
+            1. Open your <a href="https://docs.google.com/spreadsheets/d/1mn3zNSUVmCi-cQD1o1VjILCbknHEfqGUD73mb1qA0zU" target="_blank" style="color:var(--teal)">Google Sheet</a><br>
+            2. Go to <strong>Extensions → Apps Script</strong><br>
+            3. Delete existing code in Code.gs<br>
+            4. Paste the Apps Script code (from the setup file)<br>
+            5. Click 💾 Save<br>
+            6. Click <strong>Deploy → New deployment</strong><br>
+            7. Click ⚙ gear → select <strong>Web app</strong><br>
+            8. Set "Execute as" → <strong>Me</strong><br>
+            9. Set "Who has access" → <strong>Anyone</strong><br>
+            10. Click <strong>Deploy</strong> → Copy the URL<br>
+            11. Paste the URL above and tap Connect<br><br>
+            <strong style="color:var(--gold)">How sync works:</strong><br>
+            • <strong>Push ⬆</strong> — uploads your local data to the sheet<br>
+            • <strong>Pull ⬇</strong> — downloads sheet data to the app<br>
+            • <strong>Auto-sync</strong> — pushes changes 3s after each save<br>
+            • Photos are stored as base64 in the sheet (may be large)
+          </div>
+        </details>
+      </div>
+
+      <!-- Reminders -->
+      <div class="section">
+        <div class="section-title">Reminders</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Daily Reminder</div>
+            <div class="settings-desc">Get notified to journal daily</div>
+          </div>
+          <div class="toggle ${s.reminderOn ? 'on' : ''}" onclick="toggleReminder()">
+            <div class="toggle-knob"></div>
+          </div>
+        </div>
+        ${s.reminderOn ? `<div class="settings-row">
+          <div class="settings-label">Reminder Time</div>
+          <div class="time-picker">
+            <input type="time" value="${s.reminderTime}" onchange="setReminderTime(this.value)">
+          </div>
+        </div>` : ''}
+      </div>
+
+      <div class="section">
+        <div class="section-title">Data</div>
+        <div class="settings-row" onclick="exportData()" style="cursor:pointer">
+          <div>
+            <div class="settings-label">Export Data</div>
+            <div class="settings-desc">Download all your entries as JSON</div>
+          </div>
+          <span style="color:var(--text3)">→</span>
+        </div>
+        <div class="settings-row" onclick="importDataPrompt()" style="cursor:pointer">
+          <div>
+            <div class="settings-label">Import Data</div>
+            <div class="settings-desc">Restore from a backup file</div>
+          </div>
+          <span style="color:var(--text3)">→</span>
+        </div>
+        <div class="settings-row" onclick="if(confirm('Clear ALL data? This cannot be undone.')){clearAllData()}" style="cursor:pointer">
+          <div>
+            <div class="settings-label" style="color:var(--coral)">Clear All Data</div>
+            <div class="settings-desc">Remove all entries and settings</div>
+          </div>
+          <span style="color:var(--coral)">→</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">About</div>
+        <div style="padding:16px 0;font-size:13px;color:var(--text3);line-height:1.8">
+          <strong style="color:var(--gold);font-family:var(--font-display);font-size:18px">Gratitude</strong><br>
+          Self-Care Journal PWA v1.1<br>
+          With Google Sheets Cloud Sync<br><br>
+          <strong>Install as App:</strong> Tap browser menu → "Add to Home Screen" to install as a native app.
+        </div>
+      </div>
+
+      <input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(this)">
+    </div>
+  </div>`;
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════
+
+// --- Navigation ---
+function switchTab(tab) {
+  state.tab = tab;
+  state.subView = null;
+  state.searchQuery = '';
+  render();
+}
+
+function openSubView(view) {
+  state.subView = view;
+  render();
+}
+function closeSubView() {
+  state.subView = null;
+  state._currentMood = null;
+  state._currentPhotos = [];
+  state._currentText = '';
+  state._currentPrompt = null;
+  state._selectedCat = null;
+  state._affirmCatId = null;
+  state._viewEntryId = null;
+  render();
+}
+
+// --- Journal ---
+function openNewEntry() {
+  state._currentPrompt = todayPrompt();
+  state._currentMood = null;
+  state._currentPhotos = [];
+  state._currentText = '';
+  openSubView('newEntry');
+}
+
+function shufflePrompt() {
+  const idx = Math.floor(Math.random() * PROMPTS.length);
+  state._currentPrompt = PROMPTS[idx];
+  // Preserve text
+  const textEl = document.getElementById('entryText');
+  if (textEl) state._currentText = textEl.value;
+  render();
+}
+
+function selectMood(label) {
+  const textEl = document.getElementById('entryText');
+  if (textEl) state._currentText = textEl.value;
+  state._currentMood = MOODS.find(m => m.label === label);
+  render();
+}
+
+async function handlePhotos(input) {
+  const textEl = document.getElementById('entryText');
+  if (textEl) state._currentText = textEl.value;
+  if (!state._currentPhotos) state._currentPhotos = [];
+  for (const file of input.files) {
+    if (state._currentPhotos.length >= 5) break;
+    const b64 = await fileToBase64(file);
+    state._currentPhotos.push(b64);
+  }
+  render();
+}
+
+function removePhoto(idx) {
+  const textEl = document.getElementById('entryText');
+  if (textEl) state._currentText = textEl.value;
+  state._currentPhotos.splice(idx, 1);
+  render();
+}
+
+function saveEntry() {
+  const textEl = document.getElementById('entryText');
+  const text = textEl ? textEl.value.trim() : '';
+  if (!text) { showToast('Please write something first'); return; }
+
+  const entry = {
+    id: Date.now().toString(),
+    date: todayKey(),
+    text,
+    mood: state._currentMood || null,
+    prompt: state._currentPrompt,
+    photos: state._currentPhotos || [],
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  };
+
+  state.entries.unshift(entry);
+  save('entries');
+  updateStreak();
+  showToast('Entry saved! 🙏');
+  closeSubView();
+}
+
+function viewEntry(id) {
+  state._viewEntryId = id;
+  openSubView('viewEntry');
+}
+
+function deleteEntry(id) {
+  state.entries = state.entries.filter(e => e.id !== id);
+  save('entries');
+  render();
+  showToast('Entry deleted');
+}
+
+function searchEntries(q) {
+  state.searchQuery = q;
+  render();
+}
+
+function showStreakDetails() {
+  showToast(`🔥 ${state.streak.current} day streak! Best: ${state.streak.longest}`);
+}
+
+// --- Affirmations ---
+function openNewAffirm() { openSubView('newAffirm'); }
+
+function nextAffirm() {
+  state.affirmIdx++;
+  render();
+}
+function prevAffirm() {
+  state.affirmIdx = Math.max(0, state.affirmIdx - 1);
+  render();
+}
+
+function toggleLikeAffirm(text) {
+  const idx = state.likedAffirm.indexOf(text);
+  if (idx >= 0) state.likedAffirm.splice(idx, 1);
+  else state.likedAffirm.push(text);
+  save('likedAffirm');
+  render();
+}
+
+function saveCustomAffirm() {
+  const el = document.getElementById('affirmText');
+  const text = el ? el.value.trim() : '';
+  if (!text) { showToast('Write an affirmation first'); return; }
+  state.customAffirm.unshift({ text, date: todayKey() });
+  save('customAffirm');
+  showToast('Affirmation saved! 💗');
+  closeSubView();
+}
+
+function deleteCustomAffirm(idx) {
+  state.customAffirm.splice(idx, 1);
+  save('customAffirm');
+  render();
+}
+
+function openAffirmCategory(catId) {
+  state._affirmCatId = catId;
+  openSubView('affirmCategory');
+}
+
+// --- Vision ---
+function openNewGoal() {
+  state._selectedCat = null;
+  openSubView('newGoal');
+}
+
+function selectVisionCat(catId) {
+  state._selectedCat = catId;
+  render();
+}
+
+function saveGoal() {
+  const el = document.getElementById('goalText');
+  const text = el ? el.value.trim() : '';
+  if (!text || !state._selectedCat) { showToast('Choose a category and write your goal'); return; }
+  state.visionGoals.unshift({
+    id: Date.now().toString(),
+    text,
+    catId: state._selectedCat,
+    done: false,
+    date: todayKey(),
+  });
+  save('visionGoals');
+  showToast('Dream added! 🌟');
+  closeSubView();
+}
+
+function toggleGoal(id) {
+  const g = state.visionGoals.find(g => g.id === id);
+  if (g) {
+    g.done = !g.done;
+    save('visionGoals');
+    if (g.done) showToast('Goal achieved! 🎉');
+    render();
+  }
+}
+
+function deleteGoal(id) {
+  state.visionGoals = state.visionGoals.filter(g => g.id !== id);
+  save('visionGoals');
+  render();
+}
+
+// --- Zen ---
+function nextZenQuote() {
+  state.zenIdx = (state.zenIdx + 1) % ZEN_QUOTES.length;
+  render();
+}
+
+let breathInterval = null;
+function toggleBreathing() {
+  if (state.breathActive) {
+    state.breathActive = false;
+    state._breathPhase = '';
+    state._breathText = '';
+    if (breathInterval) clearInterval(breathInterval);
+    render();
+    return;
+  }
+  state.breathActive = true;
+  const phases = [
+    { phase: 'inhale', text: 'Breathe in...', duration: 4000 },
+    { phase: 'hold', text: 'Hold...', duration: 4000 },
+    { phase: 'exhale', text: 'Breathe out...', duration: 4000 },
+    { phase: 'hold', text: 'Hold...', duration: 4000 },
+  ];
+  let idx = 0;
+  state._breathPhase = phases[0].phase;
+  state._breathText = phases[0].text;
+  render();
+
+  breathInterval = setInterval(() => {
+    idx = (idx + 1) % 4;
+    state._breathPhase = phases[idx].phase;
+    state._breathText = phases[idx].text;
+    // Update UI without full re-render for smoothness
+    const circle = document.querySelector('.breath-circle');
+    const text = document.querySelector('.breath-text');
+    if (circle) {
+      circle.className = 'breath-circle ' + phases[idx].phase;
+    }
+    if (text) text.textContent = phases[idx].text;
+  }, 4000);
+}
+
+// --- Settings ---
+function toggleReminder() {
+  state.settings.reminderOn = !state.settings.reminderOn;
+  if (state.settings.reminderOn && 'Notification' in window) {
+    Notification.requestPermission().then(p => {
+      if (p !== 'granted') {
+        showToast('Please enable notifications in browser settings');
+        state.settings.reminderOn = false;
+        save('settings');
+        render();
+      }
+    });
+  }
+  save('settings');
+  render();
+  if (state.settings.reminderOn) scheduleReminder();
+}
+
+function setReminderTime(time) {
+  state.settings.reminderTime = time;
+  save('settings');
+  scheduleReminder();
+}
+
+let reminderTimeout = null;
+function scheduleReminder() {
+  if (reminderTimeout) clearTimeout(reminderTimeout);
+  if (!state.settings.reminderOn) return;
+
+  const [h, m] = state.settings.reminderTime.split(':').map(Number);
+  const now = new Date();
+  const target = new Date();
+  target.setHours(h, m, 0, 0);
+  if (target <= now) target.setDate(target.getDate() + 1);
+
+  const delay = target - now;
+  reminderTimeout = setTimeout(() => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('🙏 Gratitude Reminder', {
+        body: todayPrompt(),
+        icon: '🙏',
+        tag: 'gratitude-reminder',
+      });
+    }
+    // Reschedule for next day
+    scheduleReminder();
+  }, delay);
+}
+
+function exportData() {
+  const data = {
+    entries: state.entries,
+    customAffirm: state.customAffirm,
+    likedAffirm: state.likedAffirm,
+    visionGoals: state.visionGoals,
+    streak: state.streak,
+    settings: state.settings,
+    exportDate: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `gratitude-backup-${todayKey()}.json`;
+  a.click();
+  showToast('Data exported! 📦');
+}
+
+function importDataPrompt() {
+  document.getElementById('importInput').click();
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data.entries) { state.entries = data.entries; save('entries'); }
+      if (data.customAffirm) { state.customAffirm = data.customAffirm; save('customAffirm'); }
+      if (data.likedAffirm) { state.likedAffirm = data.likedAffirm; save('likedAffirm'); }
+      if (data.visionGoals) { state.visionGoals = data.visionGoals; save('visionGoals'); }
+      if (data.streak) { state.streak = data.streak; save('streak'); }
+      if (data.settings) { state.settings = data.settings; save('settings'); }
+      render();
+      showToast('Data imported! ✨');
+    } catch { showToast('Invalid backup file'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  ['entries', 'customAffirm', 'likedAffirm', 'visionGoals', 'streak', 'settings'].forEach(k => {
+    localStorage.removeItem('gratitude_' + k);
+  });
+  state.entries = [];
+  state.customAffirm = [];
+  state.likedAffirm = [];
+  state.visionGoals = [];
+  state.streak = { current: 0, longest: 0, dates: [] };
+  state.settings = { reminderOn: false, reminderTime: '09:00', darkMode: true, sheetsUrl: '' };
+  render();
+  showToast('All data cleared');
+}
+
+// ═══════════════════════════════════════════════════
+// GOOGLE SHEETS SYNC
+// ═══════════════════════════════════════════════════
+
+let syncInProgress = false;
+let lastSyncTime = DB.get('lastSync') || null;
+
+function getSheetsUrl() {
+  return state.settings.sheetsUrl || '';
+}
+
+function isSheetsConnected() {
+  return !!getSheetsUrl();
+}
+
+// Show sync status
+function showSyncStatus(msg, isError) {
+  const el = document.getElementById('syncStatus');
+  if (el) {
+    el.textContent = msg;
+    el.style.color = isError ? 'var(--coral)' : 'var(--teal)';
+    el.style.opacity = '1';
+    setTimeout(() => { el.style.opacity = '0'; }, 3000);
+  }
+}
+
+// POST to Google Apps Script
+async function sheetsPost(payload) {
+  const url = getSheetsUrl();
+  if (!url) return null;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!data.success) throw new Error(data.error || 'Sync failed');
+    return data.data;
+  } catch(err) {
+    console.error('Sheets sync error:', err);
+    showSyncStatus('⚠ Sync failed', true);
+    return null;
+  }
+}
+
+// GET from Google Apps Script
+async function sheetsGet(action) {
+  const url = getSheetsUrl();
+  if (!url) return null;
+  try {
+    const resp = await fetch(url + '?action=' + action);
+    const data = await resp.json();
+    if (!data.success) throw new Error(data.error || 'Fetch failed');
+    return data.data;
+  } catch(err) {
+    console.error('Sheets fetch error:', err);
+    showSyncStatus('⚠ Fetch failed', true);
+    return null;
+  }
+}
+
+// Push ALL local data to sheets (full sync upload)
+async function pushToSheets() {
+  if (!isSheetsConnected() || syncInProgress) return;
+  syncInProgress = true;
+  showSyncStatus('☁ Syncing...', false);
+
+  // Format entries for sheets
+  const entries = state.entries.map(e => ({
+    id: e.id, date: e.date, time: e.time || '',
+    text: e.text,
+    mood_emoji: e.mood ? e.mood.emoji : '',
+    mood_label: e.mood ? e.mood.label : '',
+    mood_color: e.mood ? e.mood.color : '',
+    prompt: e.prompt || '',
+    photos: e.photos ? JSON.stringify(e.photos) : '[]',
+  }));
+
+  const affirmations = state.customAffirm.map((a, i) => ({
+    id: (typeof a === 'object' && a.id) || String(Date.now() + i),
+    text: typeof a === 'string' ? a : (a.text || ''),
+    date: (typeof a === 'object' && a.date) || '',
+  }));
+
+  const vision = state.visionGoals.map(g => ({
+    id: g.id, text: g.text, catId: g.catId,
+    done: g.done ? 'TRUE' : 'FALSE',
+    date: g.date || '',
+  }));
+
+  const result = await sheetsPost({
+    action: 'syncAll',
+    data: {
+      entries,
+      affirmations,
+      vision,
+      streak: {
+        current: state.streak.current,
+        longest: state.streak.longest,
+        dates: JSON.stringify(state.streak.dates || []),
+      },
+      liked: state.likedAffirm,
+    },
+  });
+
+  syncInProgress = false;
+  if (result) {
+    lastSyncTime = new Date().toISOString();
+    DB.set('lastSync', lastSyncTime);
+    showSyncStatus('✓ Synced to Sheets', false);
+    showToast('☁ Synced to Google Sheets!');
+  }
+  return result;
+}
+
+// Pull data FROM sheets (full sync download)
+async function pullFromSheets() {
+  if (!isSheetsConnected() || syncInProgress) return;
+  syncInProgress = true;
+  showSyncStatus('☁ Fetching...', false);
+
+  const data = await sheetsGet('getAll');
+  if (!data) { syncInProgress = false; return; }
+
+  // Parse entries back
+  if (data.entries && data.entries.length > 0) {
+    state.entries = data.entries.map(e => ({
+      id: String(e.id),
+      date: e.date,
+      time: e.time || '',
+      text: e.text,
+      mood: e.mood_emoji ? { emoji: e.mood_emoji, label: e.mood_label, color: e.mood_color } : null,
+      prompt: e.prompt || '',
+      photos: (() => { try { return JSON.parse(e.photos || '[]'); } catch { return []; } })(),
+    }));
+    save('entries');
+  }
+
+  if (data.affirmations && data.affirmations.length > 0) {
+    state.customAffirm = data.affirmations.map(a => ({
+      id: String(a.id),
+      text: a.text,
+      date: a.date || '',
+    }));
+    save('customAffirm');
+  }
+
+  if (data.vision && data.vision.length > 0) {
+    state.visionGoals = data.vision.map(g => ({
+      id: String(g.id),
+      text: g.text,
+      catId: g.catId,
+      done: g.done === 'TRUE' || g.done === true,
+      date: g.date || '',
+    }));
+    save('visionGoals');
+  }
+
+  if (data.streak) {
+    let dates = data.streak.dates || [];
+    if (typeof dates === 'string') {
+      try { dates = JSON.parse(dates); } catch { dates = []; }
+    }
+    state.streak = {
+      current: Number(data.streak.current) || 0,
+      longest: Number(data.streak.longest) || 0,
+      dates: Array.isArray(dates) ? dates : [],
+    };
+    save('streak');
+  }
+
+  if (data.liked && data.liked.length > 0) {
+    state.likedAffirm = data.liked;
+    save('likedAffirm');
+  }
+
+  syncInProgress = false;
+  lastSyncTime = new Date().toISOString();
+  DB.set('lastSync', lastSyncTime);
+  showSyncStatus('✓ Data loaded from Sheets', false);
+  showToast('☁ Data loaded from Google Sheets!');
+  render();
+}
+
+// Test sheets connection
+async function testSheetsConnection() {
+  const url = getSheetsUrl();
+  if (!url) { showToast('Enter a URL first'); return; }
+  showToast('Testing connection...');
+  try {
+    const resp = await fetch(url + '?action=getAll');
+    const data = await resp.json();
+    if (data.success) {
+      showToast('✅ Connected to Google Sheets!');
+      // Auto-pull data if any exists
+      const totalItems = (data.data.entries?.length || 0) + (data.data.affirmations?.length || 0) + (data.data.vision?.length || 0);
+      if (totalItems > 0 && state.entries.length === 0) {
+        pullFromSheets();
+      }
+    } else {
+      showToast('❌ Connection failed: ' + (data.error || 'Unknown'));
+    }
+  } catch(err) {
+    showToast('❌ Connection failed. Check URL & deploy settings.');
+  }
+}
+
+// Debounced auto-sync (push after changes)
+let syncTimeout = null;
+function schedulePush() {
+  if (!isSheetsConnected()) return;
+  if (syncTimeout) clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(() => pushToSheets(), 3000); // 3s debounce
+}
+
+// Override save to also trigger sync
+const _originalSave = save;
+save = function(key) {
+  _originalSave(key);
+  if (key !== 'settings') schedulePush();
+};
+
+function saveSheetsUrl(url) {
+  state.settings.sheetsUrl = url.trim();
+  _originalSave('settings');
+  render();
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+
+// Nav clicks
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+// Splash screen
+setTimeout(() => {
+  document.getElementById('splashBar').style.width = '100%';
+}, 100);
+setTimeout(() => {
+  document.getElementById('splash').classList.add('hidden');
+  render();
+  if (state.settings.reminderOn) scheduleReminder();
+  // Auto-pull from sheets on startup if connected
+  if (isSheetsConnected()) {
+    setTimeout(() => pullFromSheets(), 1000);
+  }
+}, 1500);
+
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
